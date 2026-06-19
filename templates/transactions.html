@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Transakcje - BudgetFlow{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Rejestr</p>
+        <h1>Transakcje</h1>
+        <p>Lista przychodów i wydatków z filtrowaniem oraz eksportem CSV.</p>
+    </div>
+    <a class="btn" href="{{ url_for('add_transaction') }}">Dodaj transakcję</a>
+</section>
+
+<form class="filters" method="get" action="{{ url_for('transactions') }}">
+    <label>
+        Typ
+        <select name="type">
+            <option value="" {% if not filters.type %}selected{% endif %}>Wszystkie</option>
+            <option value="income" {% if filters.type == 'income' %}selected{% endif %}>Przychody</option>
+            <option value="expense" {% if filters.type == 'expense' %}selected{% endif %}>Wydatki</option>
+        </select>
+    </label>
+    <label>
+        Kategoria
+        <select name="category_id">
+            <option value="">Wszystkie</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if filters.category_id|string == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Miesiąc
+        <input type="month" name="month" value="{{ filters.month }}">
+    </label>
+    <label>
+        Szukaj
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="np. czynsz">
+    </label>
+    <button class="btn" type="submit">Filtruj</button>
+    <a class="btn btn-secondary" href="{{ url_for('transactions') }}">Wyczyść</a>
+    <a class="btn btn-outline" href="{{ url_for('export_csv', type=filters.type, category_id=filters.category_id, month=filters.month, q=filters.q) }}">Eksport CSV</a>
+</form>
+
+<section class="panel">
+    {% if transactions %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Nazwa</th>
+                <th>Typ</th>
+                <th>Kategoria</th>
+                <th>Kwota</th>
+                <th>Opis</th>
+                <th>Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in transactions %}
+            <tr>
+                <td>{{ item.transaction_date }}</td>
+                <td>{{ item.title }}</td>
+                <td>{{ "Przychód" if item.type == "income" else "Wydatek" }}</td>
+                <td>{{ item.category_name }}</td>
+                <td class="amount {{ item.type }}">{{ "%.2f"|format(item.amount) }} zł</td>
+                <td>{{ item.description or "-" }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('edit_transaction', transaction_id=item.id) }}">Edytuj</a>
+                    <form method="post" action="{{ url_for('delete_transaction', transaction_id=item.id) }}" onsubmit="return confirm('Usunąć transakcję?')">
+                        <button type="submit">Usuń</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty">Brak transakcji spełniających wybrane kryteria.</p>
+    {% endif %}
+</section>
+{% endblock %}

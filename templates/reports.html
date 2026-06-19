@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Raporty - BudgetFlow{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Analiza</p>
+        <h1>Raporty</h1>
+        <p>Analiza miesięcznego bilansu i wydatków według kategorii.</p>
+    </div>
+</section>
+
+<form class="filters compact" method="get" action="{{ url_for('reports') }}">
+    <label>
+        Miesiąc
+        <input type="month" name="month" value="{{ selected_month }}">
+    </label>
+    <button class="btn" type="submit">Pokaż raport</button>
+</form>
+
+<section class="stats-grid">
+    <article class="stat-card income"><span>Przychody</span><strong>{{ "%.2f"|format(stats.income) }} zł</strong></article>
+    <article class="stat-card expense"><span>Wydatki</span><strong>{{ "%.2f"|format(stats.expense) }} zł</strong></article>
+    <article class="stat-card balance"><span>Bilans</span><strong>{{ "%.2f"|format(stats.balance) }} zł</strong></article>
+    <article class="stat-card"><span>Transakcje</span><strong>{{ stats.count }}</strong></article>
+</section>
+
+<section class="grid-two">
+    <article class="panel">
+        <h2>Wydatki według kategorii</h2>
+        {% if category_report %}
+            <div class="bars">
+            {% for row in category_report %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ row.category_name }}</span>
+                        <strong>{{ "%.2f"|format(row.total) }} zł</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="width: {{ row.percent }}%"></div></div>
+                </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">Brak danych do raportu.</p>
+        {% endif %}
+    </article>
+
+    <article class="panel">
+        <h2>Bilans miesięczny</h2>
+        {% if monthly_report %}
+        <table class="table">
+            <thead><tr><th>Miesiąc</th><th>Przychody</th><th>Wydatki</th><th>Bilans</th></tr></thead>
+            <tbody>
+            {% for row in monthly_report %}
+                <tr>
+                    <td>{{ row.month }}</td>
+                    <td>{{ "%.2f"|format(row.income) }} zł</td>
+                    <td>{{ "%.2f"|format(row.expense) }} zł</td>
+                    <td class="amount {{ 'income' if row.balance >= 0 else 'expense' }}">{{ "%.2f"|format(row.balance) }} zł</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="empty">Brak danych miesięcznych.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

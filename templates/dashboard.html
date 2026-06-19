@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - BudgetFlow{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Panel główny</p>
+        <h1>Podsumowanie finansów</h1>
+        <p>Kontroluj przychody, wydatki i miesięczny bilans w jednym miejscu.</p>
+    </div>
+    <form action="{{ url_for('demo_data') }}" method="post">
+        <button class="btn btn-secondary" type="submit">Dodaj dane demo</button>
+    </form>
+</section>
+
+<form class="filters compact" method="get" action="{{ url_for('dashboard') }}">
+    <label>
+        Miesiąc
+        <input type="month" name="month" value="{{ selected_month }}">
+    </label>
+    <button class="btn" type="submit">Odśwież</button>
+</form>
+
+<section class="stats-grid">
+    <article class="stat-card income">
+        <span>Przychody</span>
+        <strong>{{ "%.2f"|format(stats.income) }} zł</strong>
+    </article>
+    <article class="stat-card expense">
+        <span>Wydatki</span>
+        <strong>{{ "%.2f"|format(stats.expense) }} zł</strong>
+    </article>
+    <article class="stat-card balance">
+        <span>Bilans</span>
+        <strong>{{ "%.2f"|format(stats.balance) }} zł</strong>
+    </article>
+    <article class="stat-card">
+        <span>Liczba transakcji</span>
+        <strong>{{ stats.count }}</strong>
+    </article>
+</section>
+
+<section class="grid-two">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Ostatnie transakcje</h2>
+            <a href="{{ url_for('transactions') }}">Zobacz wszystkie</a>
+        </div>
+        {% if last_transactions %}
+            <table class="table">
+                <thead>
+                    <tr><th>Data</th><th>Nazwa</th><th>Kategoria</th><th>Kwota</th></tr>
+                </thead>
+                <tbody>
+                {% for item in last_transactions %}
+                    <tr>
+                        <td>{{ item.transaction_date }}</td>
+                        <td>{{ item.title }}</td>
+                        <td>{{ item.category_name }}</td>
+                        <td class="amount {{ item.type }}">{{ "%.2f"|format(item.amount) }} zł</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty">Brak transakcji. Dodaj pierwszą transakcję albo użyj danych demo.</p>
+        {% endif %}
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Wydatki według kategorii</h2>
+            <a href="{{ url_for('reports', month=selected_month) }}">Raport</a>
+        </div>
+        {% if category_report %}
+            <div class="bars">
+            {% for row in category_report %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ row.category_name }}</span>
+                        <strong>{{ "%.2f"|format(row.total) }} zł</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="width: {{ row.percent }}%"></div></div>
+                </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">Brak wydatków w wybranym miesiącu.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

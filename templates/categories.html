@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Kategorie - BudgetFlow{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Słownik</p>
+        <h1>Kategorie</h1>
+        <p>Zarządzaj kategoriami przychodów i wydatków.</p>
+    </div>
+</section>
+
+<section class="grid-two">
+    <article class="panel">
+        <h2>Dodaj kategorię</h2>
+        <form class="form" method="post">
+            <label>
+                Nazwa
+                <input type="text" name="name" required placeholder="np. Samochód">
+            </label>
+            <label>
+                Typ
+                <select name="type" required>
+                    <option value="expense">Wydatek</option>
+                    <option value="income">Przychód</option>
+                </select>
+            </label>
+            <button class="btn" type="submit">Dodaj</button>
+        </form>
+    </article>
+
+    <article class="panel">
+        <h2>Lista kategorii</h2>
+        <table class="table">
+            <thead><tr><th>Nazwa</th><th>Typ</th><th>Akcje</th></tr></thead>
+            <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>{{ "Przychód" if category.type == "income" else "Wydatek" }}</td>
+                    <td class="actions">
+                        <form method="post" action="{{ url_for('delete_category', category_id=category.id) }}" onsubmit="return confirm('Usunąć kategorię?')">
+                            <button type="submit">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+{% endblock %}

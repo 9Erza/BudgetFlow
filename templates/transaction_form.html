@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edycja transakcji' if transaction else 'Dodaj transakcję' }} - BudgetFlow{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Formularz</p>
+        <h1>{{ 'Edycja transakcji' if transaction else 'Dodaj transakcję' }}</h1>
+        <p>Uzupełnij dane przychodu albo wydatku.</p>
+    </div>
+</section>
+
+<section class="panel narrow">
+    <form class="form" method="post">
+        <label>
+            Nazwa transakcji
+            <input type="text" name="title" required value="{{ transaction.title if transaction else '' }}" placeholder="np. Zakupy spożywcze">
+        </label>
+        <label>
+            Kwota
+            <input type="number" name="amount" min="0.01" step="0.01" required value="{{ transaction.amount if transaction else '' }}" placeholder="0.00">
+        </label>
+        <label>
+            Typ
+            <select name="type" required>
+                <option value="income" {% if transaction and transaction.type == 'income' %}selected{% endif %}>Przychód</option>
+                <option value="expense" {% if not transaction or transaction.type == 'expense' %}selected{% endif %}>Wydatek</option>
+            </select>
+        </label>
+        <label>
+            Kategoria
+            <select name="category_id" required>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if transaction and transaction.category_id == category.id %}selected{% endif %}>{{ category.name }} - {{ "przychód" if category.type == "income" else "wydatek" }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Data
+            <input type="date" name="transaction_date" required value="{{ transaction.transaction_date if transaction else '' }}">
+        </label>
+        <label>
+            Opis
+            <textarea name="description" rows="4" placeholder="Opcjonalny opis">{{ transaction.description if transaction else '' }}</textarea>
+        </label>
+        <div class="form-actions">
+            <button class="btn" type="submit">Zapisz</button>
+            <a class="btn btn-secondary" href="{{ url_for('transactions') }}">Anuluj</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
